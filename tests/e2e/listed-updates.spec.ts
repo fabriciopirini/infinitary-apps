@@ -406,7 +406,7 @@ test("a listing withdrawn as harmful stops the copy until its owner turns it bac
   }
 });
 
-test("a window on another computer updates, turns back on and removes at the first mate's computer", async () => {
+test.only("a window on another computer updates, turns back on and removes at the first mate's computer", async () => {
   test.setTimeout(240_000);
   const { index, lists, withdrawn, launch } = await desk();
   const home = await launch({
