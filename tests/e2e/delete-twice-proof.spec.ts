@@ -13,8 +13,9 @@ import { pressKey, runFromSearch } from "./windowKeys";
 let launched: LaunchedApp | undefined;
 test.afterEach(async () => launched?.close());
 
+// biome-ignore lint/correctness/noEmptyPattern: Playwright reads the fixtures from this pattern.
 test("Delete Google content pressed twice, then after new words", async ({}, testInfo) => {
-  const OUT = testInfo.outputDir;
+  const OUT = join(testInfo.outputDir, "evidence");
   test.setTimeout(3 * 60_000);
   const userDataDir = scratchDir("infinitary-delete-twice-");
   const file = join(userDataDir, "firstmate/sessions/2026-12-24T16-05-00-000Z_01a09ddd.jsonl");
