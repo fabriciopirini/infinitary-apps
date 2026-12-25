@@ -814,8 +814,7 @@ internal fun RunbooksPage(page: PhoneRunbooksPage, settings: PhoneSettings, chan
                             if (changes && book.id !in changing) scope.launch { settings.applyRunbook(book.id, commit) }
                         },
                         press = { press ->
-                            if (press.ask != null) asking = book.id to press
-                            else if (changes && book.id !in changing) scope.launch { settings.pressAdded(book.id, press) }
+                            if (changes && book.id !in changing) scope.launch { settings.pressAdded(book.id, press) }
                         },
                     ) { on ->
                         if (changes && book.id !in changing && on != book.enabled) scope.launch { settings.setRunbook(book.id, on) }
