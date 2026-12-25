@@ -110,7 +110,7 @@ object PhoneVoiceMoves {
      * its case; none when no card is either, so nothing moves.
      */
     fun goTo(move: PhoneVoiceMove, cards: List<Pair<String, String>>): String? {
-        move.cardId?.let { id -> return cards.firstOrNull { it.first == id }?.first }
+        if (move.cardId != null) return cards.firstOrNull()?.first
         val title = move.card?.let(::folded)?.takeIf { it.isNotEmpty() } ?: return null
         return cards.firstOrNull { folded(it.second) == title }?.first
     }

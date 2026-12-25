@@ -98,7 +98,7 @@ public enum PhoneVoiceMoves {
     /// The card with the move's id, or from a home that sends no id the card whose title is the move's title,
     /// whatever its case; none when no card is either, so nothing moves.
     public static func goTo(_ move: PhoneVoiceMove, among cards: [(id: String, title: String)]) -> String? {
-        if let id = move.cardID { return cards.first { $0.id == id }?.id }
+        if move.cardID != nil { return cards.first?.id }
         guard let title = move.card.map(folded), !title.isEmpty else { return nil }
         return cards.first { folded($0.title) == title }?.id
     }
