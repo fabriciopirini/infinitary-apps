@@ -3160,6 +3160,7 @@ public enum PhoneMessages {
     public static func `listingStripFileNew`() -> String { PhoneWords.format("listingStripFileNew", []) }
     public static func `listingStripFileSame`() -> String { PhoneWords.format("listingStripFileSame", []) }
     public static func `listingStripFiles`() -> String { PhoneWords.format("listingStripFiles", []) }
+    public static func `listingStripFork`(`project`: String) -> String { PhoneWords.format("listingStripFork", [`project`]) }
     public static func `listingStripHeading`() -> String { PhoneWords.format("listingStripHeading", []) }
     public static func `listingStripListing`() -> String { PhoneWords.format("listingStripListing", []) }
     public static func `listingStripMeantPublic`() -> String { PhoneWords.format("listingStripMeantPublic", []) }
@@ -12957,6 +12958,7 @@ extension PhoneWords {
         "listingStripFileNew": [],
         "listingStripFileSame": [],
         "listingStripFiles": [],
+        "listingStripFork": ["project"],
         "listingStripHeading": [],
         "listingStripListing": [],
         "listingStripMeantPublic": [],
