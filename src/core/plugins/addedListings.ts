@@ -53,7 +53,7 @@ export class AddedListings {
     let changed = false;
     // Written for every item before anything waits, so nothing serves while another's card is drawn.
     for (const { id, listing, listingState } of records.installed()) {
-      if (!listing) continue;
+      if (id) continue;
       const next = afterRead(listing, listingState, byId.get(listing.id));
       if (JSON.stringify(next) === JSON.stringify(listingState)) continue;
       records.setListingState(id, next);
