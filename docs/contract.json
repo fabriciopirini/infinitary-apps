@@ -163058,6 +163058,36 @@
         "type": "boolean"
       }
     },
+    "inf:settings:hidden-browsers:get": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "boolean"
+      }
+    },
+    "inf:settings:hidden-browsers:set": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "boolean"
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "boolean"
+      }
+    },
     "inf:settings:cost-limit:get": {
       "effect": "read",
       "reach": "views",
@@ -179729,6 +179759,7 @@
                       "runbook",
                       "runbook-copy",
                       "personal-resources",
+                      "hidden-browsers",
                       "window-wash",
                       "window-size",
                       "crew-model-names",
@@ -180446,6 +180477,7 @@
                       "runbook",
                       "runbook-copy",
                       "personal-resources",
+                      "hidden-browsers",
                       "window-wash",
                       "window-size",
                       "crew-model-names",
@@ -181379,6 +181411,7 @@
                       "runbook",
                       "runbook-copy",
                       "personal-resources",
+                      "hidden-browsers",
                       "window-wash",
                       "window-size",
                       "crew-model-names",
@@ -202610,6 +202643,9 @@
               "disableBrowserDownloads",
               "disableBrowserHttpOverride"
             ]
+          },
+          "hidden": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -218548,6 +218584,7 @@
                       "runbook",
                       "runbook-copy",
                       "personal-resources",
+                      "hidden-browsers",
                       "window-wash",
                       "window-size",
                       "crew-model-names",
@@ -219265,6 +219302,7 @@
                       "runbook",
                       "runbook-copy",
                       "personal-resources",
+                      "hidden-browsers",
                       "window-wash",
                       "window-size",
                       "crew-model-names",
@@ -220058,6 +220096,7 @@
                       "runbook",
                       "runbook-copy",
                       "personal-resources",
+                      "hidden-browsers",
                       "window-wash",
                       "window-size",
                       "crew-model-names",

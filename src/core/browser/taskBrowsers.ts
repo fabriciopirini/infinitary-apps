@@ -1275,6 +1275,7 @@ export class TaskBrowsers {
         ...(kept ? { kept: true as const } : {}),
         ...(!kept && browser.contained ? { guardsLoopback: true as const } : {}),
         ...(installedOnly ? { installedOnly: true as const } : {}),
+        ...(this.options.hidden?.() ? { hidden: true as const } : {}),
         allow: (request) => {
           if (cancelled()) return false;
           const decision = decidePageRequest(
