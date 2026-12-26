@@ -19,7 +19,7 @@ import {
   splitAppCommands,
   unservedToolTokens,
 } from "../axi/servedAppCommands";
-import { checkBeforeFinish } from "../hooks/finishHooks";
+import { checkBeforeFinish, waitForFinishHooks } from "../hooks/finishHooks";
 import { type AppPaths, crewmateSessionsDir } from "../paths";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
 import {
@@ -569,14 +569,17 @@ export function crewmateSessionSpec(
     ...(spec.videos ? { onGenerateVideo: spec.onGenerateVideo } : {}),
   };
   // A computer that runs work binds these tools itself and runs the hooks there (`SessionHost`).
-  const bound = bindTools(
-    CREWMATE_TOOLS,
-    checkBeforeFinish(delegate, {
-      hooks: spec.hooks,
-      cwd: spec.cwd,
-      backend: binding.backend,
-      ...(spec.actionGate ? { ask: spec.actionGate } : {}),
-    }),
+  const bound = waitForFinishHooks(
+    bindTools(
+      CREWMATE_TOOLS,
+      checkBeforeFinish(delegate, {
+        hooks: spec.hooks,
+        cwd: spec.cwd,
+        backend: binding.backend,
+        ...(spec.actionGate ? { ask: spec.actionGate } : {}),
+      }),
+    ),
+    spec.hooks,
   ).map((tool) => onceOnDisk(tool, spec.onDisk));
   const served = spec.openReads ? spec.openReads.serve(bound) : bound;
   // An answer too long to read whole goes to a file beside the crewmate's

@@ -9,7 +9,7 @@ import { heldCommandTool, READER_RECORD_REFUSALS } from "../axi/crewCommandTool"
 import { splitAppCommands } from "../axi/servedAppCommands";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import { containedOpen } from "../environments/containedOpen";
-import { checkBeforeFinish } from "../hooks/finishHooks";
+import { checkBeforeFinish, waitForFinishHooks } from "../hooks/finishHooks";
 import { withTaskGitKey } from "../hostEnv";
 import { crewmateBuild, crewmateContractStamp, crewmateResume } from "../orchestrator/crewSession";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
@@ -270,34 +270,37 @@ export class SessionHostOpen {
       // An answer too long to read whole is saved here, beside its shell.
       const bound = serveAnswerFiles(
         held.openReads.serve(
-          bindTools(
-            (
-              this.options.tools ??
-              CREWMATE_TOOLS.filter(
-                (tool) =>
-                  FORWARDED_TOOLS.has(tool.name) ||
-                  hosted.runsHere(tool.name) ||
-                  tool.name === CREW_GUIDE_TOOL_NAME,
-              )
-            ).filter((tool) => spec.tools.includes(tool.name)),
-            // The hooks before a crewmate finishes run here, before the home is asked, so a
-            // long check never spends the request's own time limit.
-            checkBeforeFinish(
-              {
-                ...toolCallbacks(this.host.home.asks(held), folders, this.options),
-                ...(granted?.browser ? { browser: granted.browser } : {}),
-                ...hosted.callbacks,
-                ...(spec.fenced ? { fenced: true as const } : {}),
-                // Named in `spec.tools` only by a home whose prompt leaves the texts to it.
-                guides: true,
-              },
-              {
-                ...crewHooks,
-                cwd: folders.work,
-                backend: binding.backend,
-                ...(gate.actionGate ? { ask: gate.actionGate } : {}),
-              },
+          waitForFinishHooks(
+            bindTools(
+              (
+                this.options.tools ??
+                CREWMATE_TOOLS.filter(
+                  (tool) =>
+                    FORWARDED_TOOLS.has(tool.name) ||
+                    hosted.runsHere(tool.name) ||
+                    tool.name === CREW_GUIDE_TOOL_NAME,
+                )
+              ).filter((tool) => spec.tools.includes(tool.name)),
+              // The hooks before a crewmate finishes run here, before the home is asked, so a
+              // long check never spends the request's own time limit.
+              checkBeforeFinish(
+                {
+                  ...toolCallbacks(this.host.home.asks(held), folders, this.options),
+                  ...(granted?.browser ? { browser: granted.browser } : {}),
+                  ...hosted.callbacks,
+                  ...(spec.fenced ? { fenced: true as const } : {}),
+                  // Named in `spec.tools` only by a home whose prompt leaves the texts to it.
+                  guides: true,
+                },
+                {
+                  ...crewHooks,
+                  cwd: folders.work,
+                  backend: binding.backend,
+                  ...(gate.actionGate ? { ask: gate.actionGate } : {}),
+                },
+              ),
             ),
+            crewHooks.hooks,
           ),
         ),
         folders.temp,
