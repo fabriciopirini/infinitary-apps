@@ -19,7 +19,12 @@ Turned on, it lists every hook found, each with:
 
 Above the list, a line says hooks run on the computer that runs the crewmate, in its working copy, and that what the programs a command starts do is not kept.
 No hook runs until the person presses its Turn on.
-A hook Infinitary does not run is listed as Not run, with the reason: another event than `PreToolUse`, `PostToolUse` or `Stop` (`SessionStart` and the rest), a hook type other than `command`, a command longer than 8,192 characters, a command naming a file over 1 MiB under the home or project folder, a command naming a file from the project's folder that has no kept copy, which would run what the crewmate's working copy holds (a user hook's `$CLAUDE_PROJECT_DIR/...`, `./...` or `../...` anywhere in the line, or a relative path where the line names its program or the script a shell or interpreter runs, such as `.claude/hooks/guard.sh` or `bash scripts/check.sh`; for a project hook, such a file missing from the project's folder), a matcher that is not a regular expression, a time limit that is not between 1 second and 10 minutes, or more than 64 hooks.
+A hook Infinitary does not run is listed as Not run, with the reason: another event than `PreToolUse`, `PostToolUse` or `Stop`, a hook type other than `command`, or more than 64 hooks.
+So is one whose matcher is not a regular expression, or whose time limit is not between 1 second and 10 minutes.
+So is a command longer than 8,192 characters or naming a file over 1 MiB under the home or project folder.
+So is a command naming a file from the project's folder that has no kept copy, which would run what the crewmate's working copy holds.
+In a user hook that is `$CLAUDE_PROJECT_DIR/...`, `./...` or `../...` anywhere in the line, or a relative path to its program or to a script it hands a shell or interpreter (`bash scripts/check.sh`).
+In a project hook it is such a file missing from the project's folder.
 Turning the row off stops every hook at once and keeps what was turned on, so turning it on again restores them.
 An organization's hooks list above the person's under Set by your organization, whether the row is on or off, read-only, each with its sources ("An organization's hooks").
 
@@ -53,9 +58,8 @@ Nothing of a refused step is sent: the crewmate reads the hook's words as the ca
 Any other non-zero exit lets the step leave, and the crewmate reads the hook's words with its answer.
 The next step after a refusal carries `stop_hook_active: true`, as Claude Code's does; Infinitary keeps no count of refusals and sets no limit on them.
 
-While a Stop hook is on, a blocker report or a turn's closing words hand no version to a review and answer no program that waits for its part, since no hook checked them (`ReportSorting.unchecked`, [report sort](report-sort.md)).
+While a Stop hook is on, a blocker or a turn's closing words, which no hook checked, only reach the first mate: they hand no version to a review and answer no program (`ReportSorting.unchecked`).
 Whether a hook ran is read from the report as it was sent, so one that names only its own review as its wait counts as a blocker.
-The first mate still reads them.
 New proof at a version the reviewer already read still goes to it (`Reviews.hasUnreadProof`), since it hands over no unchecked work; a new version waits for a report the hook checked.
 
 A finishing step waits for its hook up to the hook's own time limit, also as a shell command ([a finishing step waits](axi-commands/finishing-step-waits.md)).
@@ -124,8 +128,6 @@ Before a call:
 When hooks disagree, a stop wins over an ask.
 After a call, exit 2, `decision: "block"`, `continue: false`, a hook that cannot start or one past its limit fails the result: the crewmate reads the call as failed with the hook's words.
 `additionalContext` joins the result's words.
-
-"Before a crewmate finishes" gives the answers at that step.
 
 A hook's stop, ask or failed result is a line on the task's timeline, with step `hook`, the hook's source and command, and its answer.
 
