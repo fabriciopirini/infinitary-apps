@@ -218,7 +218,7 @@ function browserOpen(hidden: boolean): HostBrowserOpen {
   };
   return {
     ...events,
-    hidden,
+    ...(hidden ? { hidden: true as const } : {}),
     viewport: { width: 800, height: 600 },
     proxy: { host: "127.0.0.1", port: 9, username: "user", password: "password" },
     allow: () => true,

@@ -1834,7 +1834,11 @@ On Linux they have no window already ("Installed browser engines"), so the setti
 A hidden browser's clipboard is its own, as on Linux, so the host carries the captain's paste and copy the same way (`ownClipboard.ts`).
 Everything else on this page holds: the guard, the pictures, the view, taking control, a site's second page and the kept sign-ins.
 The built-in engine never shows its window, so the setting changes nothing there.
-Headless mode tells sites a screen of 800 by 600, smaller than the page, so the engine gives it a screen of 1920 by 1080 and a window of 1280 by 900 (`--screen-info`, `--window-size`), the sizes sites read on Linux.
+Headless mode tells sites a screen of 800 by 600,
+smaller than the page,
+so the engine gives it a screen of 1920 by 1080 and a window of 1280 by 900 (`--screen-info`,
+`--window-size`),
+the sizes sites read on Linux.
 
 The home keeps the choice (`getTaskBrowsersHidden`,
 `src/core/storage/settingsStore.ts`;
@@ -1861,7 +1865,11 @@ A hidden browser gives up three things:
 
 On a Mac, macOS still sends a hidden Chrome the click on that browser's own Dock icon while the person's copy is not running.
 It has no window to bring out, so the click only makes it the active app, with a Dock icon from then on.
-The engine hears that from macOS (`onAppActivated`, `src/main/host/chrome/appActivations.ts`, through `lsappinfo`), waits 0.5 s for a link that may come with it (`ACTIVATED_MS`), and opens the person's own copy once.
+The engine hears that from macOS (`onAppActivated`,
+`src/main/host/chrome/appActivations.ts`,
+through `lsappinfo`),
+waits 0.5 s for a link that may come with it (`ACTIVATED_MS`),
+and opens the person's own copy once.
 Then it hides its Chrome, so quitting the person's copy does not make the hidden one active and open that copy again.
 A page another app opens in a hidden browser is handed to the person's own copy as from any other.
 
