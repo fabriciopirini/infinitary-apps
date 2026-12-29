@@ -1,7 +1,7 @@
 import { isRepairAssessment } from "@shared/checkRepair";
 import { isPlanCritique } from "@shared/planCritique";
 import { recoveryWay, waitStall } from "@shared/recovery";
-import { finishRuns, reportFinishes } from "../hooks/finishHooks";
+import { finishRuns } from "../hooks/finishHooks";
 import { capWithOverflow } from "../overflow";
 import { startedProgramBranches } from "../program/programRunner";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -125,6 +125,7 @@ export function filedOnWake(filed: TurnActs["filed"]): WakeFiled[] {
 function programReads(facts: ReportSortFacts, sort: ReportSortResult): boolean {
   return (
     facts.programPart === true &&
+    !facts.unchecked &&
     (sort.rule === "program-part" || (sort.rule === "filed-followups" && !sort.outranked))
   );
 }
@@ -189,7 +190,7 @@ export class ReportSorting {
     // hands over no unchecked work.
     const proofOnly =
       runs &&
-      this.unchecked(task.id, declared, turn.closingText === true) &&
+      this.unchecked(task.id, declared) &&
       !this.stillRuns(task.id, declared, turn.closingText === true);
     const hands = open && (!runs || proofOnly);
     const keep = (kept: TaskRecord) => {
@@ -298,10 +299,7 @@ export class ReportSorting {
     declared: ReportDeclaration | undefined,
     closingText: boolean,
   ): boolean {
-    return (
-      !this.unchecked(taskId, declared, closingText) &&
-      !this.stillRuns(taskId, declared, closingText)
-    );
+    return !this.unchecked(taskId, declared) && !this.stillRuns(taskId, declared, closingText);
   }
 
   private stillRuns(
@@ -322,17 +320,13 @@ export class ReportSorting {
 
   /**
    * Whether a Stop hook is on for the task and never ran on this report: a
-   * blocker or a turn's closing text, which leave without one, so neither
-   * may hand a version to a review (docs/hooks.md, "Before a crewmate
+   * blocker or a turn's closing text, which neither hands a version to a
+   * review nor answers a program (docs/hooks.md, "Before a crewmate
    * finishes"). The task's policy joins its computer's own, so an
    * organization's hook set only there counts too.
    */
-  private unchecked(
-    taskId: string,
-    declared: ReportDeclaration | undefined,
-    closingText: boolean,
-  ): boolean {
-    if (!closingText && reportFinishes(declared)) return false;
+  private unchecked(taskId: string, declared: ReportDeclaration | undefined): boolean {
+    if (declared?.finishes) return false;
     const { hooks, policyOf, tasks } = this.core.options;
     const project = tasks.get(taskId)?.repoId ?? null;
     return finishRuns(hooks?.runsFor(project, policyOf?.(taskId)) ?? []).length > 0;
@@ -427,7 +421,7 @@ export class ReportSorting {
         ...witnesses,
         checkBack: declared?.checkBack !== undefined,
         closingText: closingText === true,
-        unchecked: this.unchecked(task.id, declared, closingText === true),
+        unchecked: this.unchecked(task.id, declared),
       })
         ? { ...witnesses.carefulUnreviewed, held: true as const }
         : witnesses.carefulUnreviewed);
@@ -625,11 +619,8 @@ export class ReportSorting {
     }
     const sort = sortReport(facts);
     const reads = programReads(facts, sort);
-    const wake = sort.nothingElse
-      ? stoppedWake(parts.wake)
-      : programPart && !reads
-        ? heldPartWake(parts.wake)
-        : parts.wake;
+    const plain = sort.nothingElse ? stoppedWake(parts.wake) : parts.wake;
+    const wake = programPart && !reads ? heldPartWake(plain) : plain;
     this.recordSort(task.id, task.title, wake, sort.verdict, sort.reason, sort.rule, () => {
       if (sort.rule === "answer-up") this.core.options.inbox.recordOnce(task.id, ANSWER_UP_ONCE);
       if (sort.wake) this.core.hooks().notifyOp(wake, "crewmate-report", task.id);
@@ -660,11 +651,18 @@ export class ReportSorting {
     };
     await this.core.reportIntake.noteCommittedVersion(subject, report.at);
     if (this.core.disposed() || this.movedSince(partId, report)) return;
-    const { waitingOnCaptain: wait, checkBack, finished, needsFirstmate } = report.declared;
+    const {
+      waitingOnCaptain: wait,
+      checkBack,
+      finished,
+      finishes,
+      needsFirstmate,
+    } = report.declared;
     const declared: ReportDeclaration = {
       ...(report.result ? { result: report.result } : {}),
       ...(wait ? { wait } : {}),
       ...(finished ? { finished } : {}),
+      ...(finishes ? { finishes } : {}),
       ...(needsFirstmate ? { needsFirstmate } : {}),
       ...(checkBack ? { checkBack: { minutes: 0, waitingFor: checkBack.waitingFor } } : {}),
     };
@@ -719,7 +717,7 @@ export class ReportSorting {
       waitedOn: waiting.length > 0,
       closingText: turn.closingText === true,
       checkBack: declared?.checkBack !== undefined,
-      unchecked: this.unchecked(task.id, declared, turn.closingText === true),
+      unchecked: this.unchecked(task.id, declared),
       // A builder waiting on its reviewer's question card waits on the
       // captain (INF-5004); a plain report is still re-read.
       reviewReread:

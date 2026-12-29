@@ -83,6 +83,7 @@ type Event =
   | "ask"
   | "closing"
   | "blocker"
+  | "ownReview"
   | "checkBack"
   | "checkBackAsk"
   | "validationCheckBack"
@@ -179,6 +180,7 @@ async function reviewedBuilder(options: { card?: boolean; ask?: boolean; hooks?:
       await specs[0]?.onReport?.(text, undefined, {
         workWait: { observation: text, cheapestWay: "Read the failing test." },
       });
+    if (kind === "ownReview") await specs[0]?.onReport?.(text, undefined, { waitsOn: [reviewId] });
     if (kind === "checkBack" || kind === "checkBackAsk")
       await specs[0]?.onReport?.(text, undefined, {
         checkBack: { minutes: 20, waitingFor: "the other repair's checks" },
@@ -329,6 +331,10 @@ describe("a builder's no-commit answer to its review's findings (INF-9867)", () 
         expect.stringContaining(REVIEW_NEW_HEAD_NEXT.held),
       );
       await env.builderReports("blocker", "The tests fail and I cannot fix them.");
+      expect(env.rereads()).toHaveLength(0);
+      // The maintainer's review of #3118: no wait is kept on its own review, yet the report ran no hook.
+      await commit(env, "Fix the repair set");
+      await env.builderReports("ownReview", "The fix is committed and waits for its review.");
       expect(env.rereads()).toHaveLength(0);
       await env.builderReports("call", HAND_OVER);
       expect(env.rereads()).toHaveLength(1);

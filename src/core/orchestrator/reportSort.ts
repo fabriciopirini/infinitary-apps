@@ -435,7 +435,7 @@ export type ReportSortFacts = Witnesses & {
   declaresWait?: boolean;
   /**
    * A Stop hook is on and did not run on this report, a blocker or a turn's
-   * closing text: it hands no version to a review
+   * closing text: it hands no version to a review and answers no program
    * (`ReportSorting.unchecked`, docs/hooks.md).
    */
   unchecked?: boolean;
@@ -648,7 +648,7 @@ function sortRows(facts: ReportSortFacts): ReportSortResult {
       reason: "it waits on work nobody has started; only the first mate or the captain starts it.",
     };
   }
-  if (facts.programPart) {
+  if (facts.programPart && !facts.unchecked) {
     return {
       rule: "program-part",
       verdict: "routine",

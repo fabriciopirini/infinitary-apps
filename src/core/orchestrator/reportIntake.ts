@@ -558,7 +558,7 @@ export class ReportIntake {
     // INF-11899 part F: a run no read could judge past inconclusive says so
     // at once, with what passes, instead of waiting on a reader.
     const held = input.kind === "run" ? proofReadHold(recorded) : undefined;
-    return `${this.recordExplicitReport(task, text, summary, { ...declaration, ...(reportFinishes(declared) ? { finishes: true as const } : {}) }, responseText)} Validation recorded at ${recordedAt}.${approvedFrom}${held ? ` ${held.words}` : ""}`;
+    return `${this.recordExplicitReport(task, text, summary, { ...declaration, ...ranHooks(declared) }, responseText)} Validation recorded at ${recordedAt}.${approvedFrom}${held ? ` ${held.words}` : ""}`;
   }
 
   /**
@@ -892,7 +892,7 @@ export class ReportIntake {
       ...(captainWords ? { captainWordsFrom: captainWords.from, captainWords } : {}),
       ...(result ? { result } : {}),
       ...(checkBack ? { checkBack } : {}),
-      ...(declared?.finishes ? { finishes: true as const } : {}),
+      ...ranHooks(declared),
     };
     const withWhole = () => (Object.keys(whole).length ? { whole } : {});
     if (declared?.finished) return { finished: true, ...needs, ...withWhole() };
@@ -1232,6 +1232,10 @@ export function wholeAsksReceipt(
 function declaresBesideValidation(declaration: Omit<ReportDeclaration, "validation">): boolean {
   return Object.values(declaration).some((value) => value !== undefined);
 }
+
+/** Whether the Stop hooks ran on a report, read before anything it says is dropped. */
+const ranHooks = (declared: ReportDeclaration | undefined): Pick<ReportDeclaration, "finishes"> =>
+  reportFinishes(declared) ? { finishes: true } : {};
 
 /** A report's words, trimmed, or a refusal with the fix. */
 function reportWords(text: string): string {
