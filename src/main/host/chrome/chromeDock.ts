@@ -197,8 +197,8 @@ export function createChromeDock(options: ChromeDockOptions): ChromeDock {
 
   /**
    * A Chrome with no window brings none out: a Dock click only makes it the
-   * active app, which nothing the engine does. It hides after, or macOS
-   * would activate it again once the person quits the browser they got.
+   * active app, which no window shows the engine. It hides after, or it would
+   * stay the active app, taking the person's typing with no window to show it.
    */
   let activated: NodeJS.Timeout | undefined;
   const unwatch =

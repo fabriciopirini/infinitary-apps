@@ -1870,7 +1870,7 @@ The engine hears that from macOS (`onAppActivated`,
 through `lsappinfo`),
 waits 0.5 s for a link that may come with it (`ACTIVATED_MS`),
 and opens the person's own copy once.
-Then it hides its Chrome, so quitting the person's copy does not make the hidden one active and open that copy again.
+Then it hides its Chrome, which would otherwise stay the active app and take the person's typing with no window to show it.
 A page another app opens in a hidden browser is handed to the person's own copy as from any other.
 
 ### Under the organization's policy
