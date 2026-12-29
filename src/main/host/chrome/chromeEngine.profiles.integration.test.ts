@@ -444,6 +444,18 @@ describe.skipIf(!chrome || process.platform === "linux")("a hidden task browser"
     page.close();
   });
 
+  // The maintainers' review of #3121 measured 800 by 600, smaller than the page.
+  it("tells sites a screen its page and window fit on", async () => {
+    const running = engine();
+    const page = await running.open({ ...(await opening()).open, hidden: true });
+    expect(await started(page)).toBe("hidden");
+    const sizes = await running
+      .pages()[0]
+      ?.evaluate("[screen.width, screen.height, outerWidth, outerHeight, innerWidth, innerHeight]");
+    expect(sizes).toEqual([1920, 1080, 1280, 900, 1280, 800]);
+    page.close();
+  });
+
   it("pastes what the person copied elsewhere and copies back out", async () => {
     const { held, clipboard } = computerClipboard({ text: "Friday at nine", html: "", png: "" });
     const { open } = await opening();
