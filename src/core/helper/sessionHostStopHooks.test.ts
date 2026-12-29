@@ -10,6 +10,7 @@ import {
   sessionHostHooks,
   TASK,
 } from "../../../tests/helpers/sessionHostWorld";
+import { APP_COMMAND_TOOL_NAME } from "../axi/names";
 
 sessionHostHooks();
 
@@ -52,7 +53,8 @@ describe("a Stop hook on a computer that runs work", () => {
       { hook_event_name: "Stop", stop_hook_active: true, cwd: work },
     ]);
     const ends = at.home.events.filter(
-      (record) => record.event.type === "tool_end" && record.event.toolName === "report",
+      (record) =>
+        record.event.type === "tool_end" && record.event.toolName === APP_COMMAND_TOOL_NAME,
     );
     expect(ends.map((record) => record.event)).toMatchObject([
       { isError: true },
