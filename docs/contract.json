@@ -118313,6 +118313,10 @@
                     "type": "boolean",
                     "const": true
                   },
+                  "googleRefusedHidden": {
+                    "type": "boolean",
+                    "const": true
+                  },
                   "httpLocked": {
                     "type": "boolean",
                     "const": true
@@ -202243,6 +202247,10 @@
                             "type": "boolean",
                             "const": true
                           },
+                          "googleRefusedHidden": {
+                            "type": "boolean",
+                            "const": true
+                          },
                           "httpLocked": {
                             "type": "boolean",
                             "const": true
@@ -244869,6 +244877,10 @@
                             "const": true
                           },
                           "googleRefused": {
+                            "type": "boolean",
+                            "const": true
+                          },
+                          "googleRefusedHidden": {
                             "type": "boolean",
                             "const": true
                           },

@@ -27,6 +27,16 @@ export function googleRefusalIn(
   return engine.hidden ? "hidden" : undefined;
 }
 
+/** That refusal as the browser's fact carries it, for the view's line. */
+export function googleRefusalFact(
+  url: string,
+  engine: HostBrowserEngine | undefined,
+): { googleRefused?: true; googleRefusedHidden?: true } {
+  const refused = googleRefusalIn(url, engine);
+  if (refused === "built-in") return { googleRefused: true };
+  return refused === "hidden" ? { googleRefusedHidden: true } : {};
+}
+
 function onRefusalPage(url: string): boolean {
   let parsed: URL;
   try {
@@ -49,7 +59,7 @@ function onRefusalPage(url: string): boolean {
 export function googleRefusalPageWords(refused: "built-in" | "hidden"): string {
   if (refused === "hidden") {
     // i18n-exempt: served only to the crewmate's model
-    return `This page is Google's refusal of the sign-in: Google refuses a browser with no window, and this one has none because Hide task browsers is on. Asking the captain to sign in again in this browser cannot help. Say in your report that turning off Hide task browsers in Settings, Integrations lets task browsers sign in to Google; once it is off, stop this browser with ${browserCommand("stop")} and open the page again with ${browserCommand("open <url>")}, and the new browser has a window.`;
+    return `This page is Google's refusal of the sign-in: Google refuses a browser with no window, and this one has none because Hide task browsers was on when it started. Asking the captain to sign in again in this browser cannot help. Say in your report that turning off Hide task browsers in Settings, Integrations lets task browsers sign in to Google, but that a browser opened while any other hidden one is still open on ${HERE.this} can join it and be hidden too. Once the setting is off and every hidden task browser there has closed, other tasks' included, stop this browser with ${browserCommand("stop")} and open the page again with ${browserCommand("open <url>")}: the new browser then has a window.`;
   }
   // i18n-exempt: served only to the crewmate's model
   return `This page is Google's refusal of the sign-in: Google refuses browsers built into apps, and this browser runs Infinitary's built-in engine because no Google Chrome it can use is on ${HERE.this}. Asking the captain to sign in again in this browser cannot help. Say in your report that installing or updating Google Chrome on ${HERE.this} lets task browsers sign in to Google; once it is there, stop this browser with ${browserCommand("stop")} and open the page again with ${browserCommand("open <url>")}, and the new browser uses Chrome.`;

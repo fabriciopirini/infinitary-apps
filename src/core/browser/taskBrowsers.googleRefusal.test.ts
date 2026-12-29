@@ -1,4 +1,5 @@
 import type { HostBrowserEngine } from "@core/host";
+import { googleRefusedWords } from "@shared/taskBrowser";
 import { describe, expect, it } from "vitest";
 import { type FakePage, harness } from "../../../tests/helpers/taskBrowserStandIn";
 
@@ -71,19 +72,40 @@ describe("Google's refusal of a sign-in in a task's browser", () => {
       hidden: true,
     });
     googleAnswers(page, REJECTED);
-    // The view's line says to install Chrome, which is not the way here.
-    expect(browsers.fact("t1")).not.toHaveProperty("googleRefused");
     await browsers.returnControl("t1", handle);
     const look = (await browser.inspect({})).text;
     expect(look).toContain("Asking the captain to sign in again in this browser cannot help.");
     expect(look).toContain("turning off Hide task browsers in Settings, Integrations");
+    // The maintainers' review of #3121: a new browser beside one still open joins its hidden Chrome.
+    expect(look).toContain("every hidden task browser there has closed, other tasks' included");
     expect(look).not.toContain("installing or updating Google Chrome");
+  });
+
+  // The maintainers' review of #3121: the person who holds the refused page was told nothing.
+  it("tells the person who holds a hidden Chrome's refused page that Hide task browsers is the way", async () => {
+    const { browsers, page } = await held({
+      kind: "chrome",
+      version: "158.0.8127.108",
+      hidden: true,
+    });
+    googleAnswers(page, REJECTED);
+    const fact = browsers.fact("t1");
+    if (fact?.state !== "open") throw new Error("the browser closed");
+    const line = googleRefusedWords(fact, "captain");
+    expect(line).toContain("Turn off Hide task browsers, then return control.");
+    expect(line).not.toContain("Install Google Chrome");
+    // An older view reads only this field, and would say to install Chrome.
+    expect(fact).not.toHaveProperty("googleRefused");
+    googleAnswers(page, SIGN_IN);
+    const moved = browsers.fact("t1");
+    expect(moved?.state === "open" && googleRefusedWords(moved, "captain")).toBeUndefined();
   });
 
   it("says nothing in an installed Google Chrome, which Google accepts", async () => {
     const { browsers, browser, page, handle } = await held(CHROME);
     googleAnswers(page, REJECTED);
     expect(browsers.fact("t1")).not.toHaveProperty("googleRefused");
+    expect(browsers.fact("t1")).not.toHaveProperty("googleRefusedHidden");
     await browsers.returnControl("t1", handle);
     expect((await browser.inspect({})).text).not.toContain("Google's refusal");
   });

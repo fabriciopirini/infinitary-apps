@@ -1770,9 +1770,14 @@ and the view's line under the row says Google refuses browsers built into apps a
 while the captain holds the page,
 it says to install Chrome there and return control.
 The crewmate's first look after the return says the same in its words: asking the captain again in this browser cannot help, its report names installing or updating Chrome, and once Chrome is there a stopped and reopened browser uses it.
-An installed browser on that page shows no line.
-In a hidden one (`hidden` on `HostBrowserEngine`), the crewmate's first look after the return says that Google refuses a browser with no window, that asking the captain again in it cannot help,
-and that its report names turning off Hide task browsers, after which a stopped and reopened browser has a window.
+An installed browser with a window shows no line on that page.
+In a hidden one (`hidden` on `HostBrowserEngine`) the fact carries `googleRefusedHidden` instead (`browser-google-refused-hidden`),
+and the line says to turn off Hide task browsers,
+and that a new browser has a window once the hidden ones close,
+since one opened beside another joins the other's Chrome ("Hidden task browsers").
+The crewmate's first look after the return says the same:
+its report names turning the setting off,
+and it stops and opens its browser again once every other hidden one on that computer has closed too.
 Nothing has shown Google refusing any other installed browser, so nothing is said there.
 
 ### The person's own browser on a Mac
@@ -1827,6 +1832,7 @@ On Linux they have no window already ("Installed browser engines"), so the setti
 A hidden browser's clipboard is its own, as on Linux, so the host carries the captain's paste and copy the same way (`ownClipboard.ts`).
 Everything else on this page holds: the guard, the pictures, the view, taking control, a site's second page and the kept sign-ins.
 The built-in engine never shows its window, so the setting changes nothing there.
+Headless mode tells sites a screen of 800 by 600, smaller than the page, so the engine gives it a screen of 1920 by 1080 and a window of 1280 by 900 (`--screen-info`, `--window-size`), the sizes sites read on Linux.
 
 The home keeps the choice (`getTaskBrowsersHidden`,
 `src/core/storage/settingsStore.ts`;
@@ -1847,7 +1853,7 @@ A hidden browser gives up three things:
 
 - Google refuses a new sign-in there, at the address step, with the page "Google's sign-in" describes, because Chrome's own user agent then reads `HeadlessChrome`.
   The host sets no user agent, so sites see the browser that is running; another site that reads it may refuse the browser too.
-  A Google sign-in is made with the setting off, as the crewmate is told when the captain returns the refused page, and one already kept stays in the profile.
+  A Google sign-in is made with the setting off, as the view and the crewmate are told on the refused page, and one already kept stays in the profile.
 - A passkey request is answered as unavailable while the captain holds the page too, since the system's prompt needs a window to show in (`showWindow` is absent, `src/main/host/chrome/chromePage.ts`).
 - An organization's Chrome policy that turns headless mode off keeps the browser from starting, so the next engine opens instead ("Installed browser engines").
 
