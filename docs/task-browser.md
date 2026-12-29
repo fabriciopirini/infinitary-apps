@@ -1772,9 +1772,10 @@ it says to install Chrome there and return control.
 The crewmate's first look after the return says the same in its words: asking the captain again in this browser cannot help, its report names installing or updating Chrome, and once Chrome is there a stopped and reopened browser uses it.
 An installed browser with a window shows no line on that page.
 In a hidden one (`hidden` on `HostBrowserEngine`) the fact carries `googleRefusedHidden` instead (`browser-google-refused-hidden`),
-and the line says to turn off Hide task browsers,
-and that a new browser has a window once the hidden ones close,
-since one opened beside another joins the other's Chrome ("Hidden task browsers").
+and the line says that with Hide task browsers off a new browser has a window once the hidden ones close,
+since one opened beside another joins the other's Chrome ("Hidden task browsers");
+while the captain holds the page,
+it says only to turn off Hide task browsers and return control.
 The crewmate's first look after the return says the same:
 its report names turning the setting off,
 and it stops and opens its browser again once every other hidden one on that computer has closed too.
@@ -1827,7 +1828,8 @@ off by default,
 starts an installed Chrome or Edge on a Mac or Windows with no window at all (`--headless=new`, `startsHidden` in `src/main/host/chrome/chromeArguments.ts`),
 in an empty profile,
 a fresh one and the kept one alike (outside request #2122).
-A minimized window still shows for an instant when a site opens a second page; a hidden browser shows nothing, on the screen or in the Dock.
+A minimized window still shows for an instant when a site opens a second page; a hidden browser shows nothing on the screen,
+and nothing in the Dock until a Dock click reaches it (below).
 On Linux they have no window already ("Installed browser engines"), so the setting changes nothing there: headless mode would hide nothing more and have Google refuse its sign-ins.
 A hidden browser's clipboard is its own, as on Linux, so the host carries the captain's paste and copy the same way (`ownClipboard.ts`).
 Everything else on this page holds: the guard, the pictures, the view, taking control, a site's second page and the kept sign-ins.
@@ -1857,7 +1859,11 @@ A hidden browser gives up three things:
 - A passkey request is answered as unavailable while the captain holds the page too, since the system's prompt needs a window to show in (`showWindow` is absent, `src/main/host/chrome/chromePage.ts`).
 - An organization's Chrome policy that turns headless mode off keeps the browser from starting, so the next engine opens instead ("Installed browser engines").
 
-On a Mac the engine watches no Dock click for a hidden browser, which has no Dock icon; a page another app opens in it is still handed to the person's own copy.
+On a Mac, macOS still sends a hidden Chrome the click on that browser's own Dock icon while the person's copy is not running.
+It has no window to bring out, so the click only makes it the active app, with a Dock icon from then on.
+The engine hears that from macOS (`onAppActivated`, `src/main/host/chrome/appActivations.ts`, through `lsappinfo`), waits 0.5 s for a link that may come with it (`ACTIVATED_MS`), and opens the person's own copy once.
+Then it hides its Chrome, so quitting the person's copy does not make the hidden one active and open that copy again.
+A page another app opens in a hidden browser is handed to the person's own copy as from any other.
 
 ### Under the organization's policy
 

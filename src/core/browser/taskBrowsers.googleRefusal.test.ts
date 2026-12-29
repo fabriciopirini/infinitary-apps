@@ -77,6 +77,7 @@ describe("Google's refusal of a sign-in in a task's browser", () => {
     expect(look).toContain("Asking the captain to sign in again in this browser cannot help.");
     expect(look).toContain("turning off Hide task browsers in Settings, Integrations");
     // The maintainers' review of #3121: a new browser beside one still open joins its hidden Chrome.
+    expect(look).toContain("while any other hidden one is still open");
     expect(look).toContain("every hidden task browser there has closed, other tasks' included");
     expect(look).not.toContain("installing or updating Google Chrome");
   });

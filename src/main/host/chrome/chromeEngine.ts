@@ -299,6 +299,12 @@ export type ChromeEngineOptions = {
    * only while its app is hidden. A Dock click shows the app again.
    */
   hideApp?: (pid: number) => Promise<void>;
+  /**
+   * With `ownBrowser`, hear each time macOS makes one running app the active
+   * one, by its process, until the answer is called: all a Dock click does to
+   * a hidden Chrome.
+   */
+  onAppActivated?: (pid: number, heard: () => void) => () => void;
 };
 
 /**
@@ -593,6 +599,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
         log: options.log,
         ownBrowser: options.ownBrowser,
         hideApp: options.hideApp,
+        onActivated: hidden ? options.onAppActivated : undefined,
       }),
     };
     if (noWindow(state)) {
