@@ -126,7 +126,7 @@ function run(at: { jobs: JobManager; shell: TaskShell }, args: string, signal?: 
     cwd: "/tmp",
     capMs: CAP_MS,
     shell: at.shell,
-    ...(signal ? { signal } : {}),
+    ...(signal ? { turnStopped: signal } : {}),
   });
 }
 

@@ -441,7 +441,7 @@ async function openCoding(
               ...(input.background !== undefined ? { background: input.background } : {}),
               ...(spec.shell ? { shell: spec.shell } : {}),
               jobEnded: (end) => shellCalls.jobEnded(callId, end),
-              ...(signal ? { signal } : {}),
+              ...(signal ? { turnStopped: signal } : {}),
             });
             shellCalls.answered(
               callId,

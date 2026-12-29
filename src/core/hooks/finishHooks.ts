@@ -1,5 +1,5 @@
 import type { GateRuntime } from "@shared/actionGate";
-import { mergeEffectOf, settleEffectOf } from "@shared/cards";
+import { mergeEffectOf, settleEffectOf } from "@shared/cardActionEffects";
 import type { HookRun } from "@shared/hooks";
 import { appTool } from "../axi/appToolWords";
 import { gateAction } from "../policy/actionKinds";
